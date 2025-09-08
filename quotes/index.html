@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="quote-box">
+      <p id="quote">Loading quote...</p>
+      <p id="author"></p>
+      <p id="source"></p>
+      <p id="note"></p>
+      <button onclick="showRandomQuote()">New Quote</button>
+    </div>
+
+    <form name="quote-form">
+      <input type="hidden" name="quote-id" id="quote-id" />
+      <label for="quote-text"
+        >Quote:
+        <textarea rows="10" cols="40" name="fm-quote" id="fm-quote"></textarea>
+      </label>
+      <label>Author: <textarea name="author" id="fm-author"></textarea></label>
+      <label>Source: <textarea name="source" id="fm-source"></textarea></label>
+      <label
+        >Note:
+        <textarea name="frm-note" id="fm-note" cols="40" rows="10"></textarea>
+      </label>
+      <button type="submit">Save</button>
+    </form>
+  </body>
+
+  <script>
+    let quotes = [];
+    const form = document.forms["quote-form"];
+
+    fetch("quotes.json")
+      .then((response) => response.json())
+      .then((data) => {
+        quotes = data;
+        showRandomQuote();
+      })
+      .catch((error) => console.error("Error loading JSON:", error));
+
+    function showRandomQuote() {
+      if (quotes.length === 0) return;
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      const quote = quotes[randomIndex];
+      document.getElementById("quote").textContent = quote.quote;
+      document.getElementById("author").textContent = quote.author;
+      document.getElementById("source").textContent = quote.source;
+      document.getElementById("note").textContent = quote.note;
+
+      document.getElementById("fm-quote").value = quote.quote;
+      document.getElementById("fm-author").value = quote.author;
+      document.getElementById("fm-source").value = quote.source || "";
+      document.getElementById("fm-note").value = quote.note || "";
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const updatedQuote = {
+        quote: form["fm-quote"].value,
+        author: form["fm-author"].value,
+        source: form["fm-source"].value,
+        note: form["fm-note"].value,
+      };
+    });
+  </script>
+</html>
